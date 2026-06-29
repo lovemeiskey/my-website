@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理 - AI面相测算</title>
+    <style>
+        /* ========== 全局样式 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        /* ========== 头部样式 ========== */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .header-subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            color: rgba(255,255,255,0.8);
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        /* ========== 主内容区 ========== */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* ========== 搜索栏 ========== */
+        .search-bar {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background: #5a6fd6;
+            transform: translateY(-1px);
+        }
+
+        /* ========== 记录列表 ========== */
+        .record-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        /* ========== 记录卡片 ========== */
+        .record-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .record-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        /* 卡片头部（照片区域） */
+        .card-header {
+            position: relative;
+            height: 200px;
+            background: #f0f0f0;
+        }
+
+        .card-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(102, 126, 234, 0.9);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .card-gender {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255,255,255,0.9);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        /* 卡片内容 */
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .record-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .record-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .record-age {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        /* 评分 */
+        .card-rating {
+            margin-bottom: 16px;
+        }
+
+        .rating-stars {
+            font-size: 20px;
+            color: #ffd700;
+            margin-bottom: 4px;
+        }
+
+        .rating-text {
+            font-size: 14px;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        /* 分析内容 */
+        .analysis-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .analysis-label {
+            font-size: 12px;
+            color: #667eea;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .analysis-content {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        /* 卡片底部 */
+        .card-footer {
+            padding: 0 20px 20px;
+        }
+
+        .delete-btn {
+            width: 100%;
+            padding: 10px;
+            background: #fff5f5;
+            color: #ff4d4f;
+            border: 1px solid #ffccc7;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #fff0f0;
+            border-color: #ff4d4f;
+        }
+
+        /* ========== 空状态 ========== */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-title {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .empty-desc {
+            font-size: 14px;
+            color: #999;
+        }
+
+        /* ========== 加载状态 ========== */
+        .loading-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e8e8e8;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 14px;
+            color: #999;
+        }
+
+        /* ========== 回到首页按钮 ========== */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* ========== 弹窗样式 ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .modal-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn.cancel {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .modal-btn.confirm {
+            background: #ff4d4f;
+            color: #fff;
+        }
+
+        /* ========== 响应式设计 ========== */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .header-stats {
+                width: 100%;
+                justify-content: space-around;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .record-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 弹窗遮罩 -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <div class="modal-icon">🗑️</div>
+            <div class="modal-title" id="modalTitle">确认删除</div>
+            <div class="modal-desc" id="modalDesc">确定要删除这条记录吗？此操作不可撤销。</div>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" onclick="closeModal()">取消</button>
+                <button class="modal-btn confirm" onclick="confirmDelete()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 头部 -->
+    <header class="header">
+        <div class="header-content">
+            <div>
+                <div class="header-title">📊 后台管理</div>
+                <div class="header-subtitle">AI面相测算 - 历史数据管理</div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalCount">0</div>
+                    <div class="stat-label">总记录数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="maleCount">0</div>
+                    <div class="stat-label">男性</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="femaleCount">0</div>
+                    <div class="stat-label">女性</div>
+                </div>
+            </div>
+            <button class="back-btn" onclick="goHome()">🏠 返回首页</button>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 搜索栏 -->
+        <div class="search-bar">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索姓名..." onkeyup="handleSearch()">
+            <button class="search-btn" onclick="handleSearch()">搜索</button>
+        </div>
+
+        <!-- 记录列表 -->
+        <div id="recordList" class="record-list">
+            <!-- 加载状态 -->
+            <div class="loading-state">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">正在加载数据...</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ========== 全局变量 ==========
+        let records = []; // 存储所有记录
+        let deleteTargetId = null; // 待删除的记录ID
+        const API_BASE = ''; // 同域API，Cloudflare Worker会处理/api/*路由
+
+        // ========== 页面加载完成后执行 ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRecords();
+        });
+
+        /**
+         * 加载所有记录
+         */
+        async function loadRecords() {
+            try {
+                // 发送GET请求获取记录列表
+                const response = await fetch(`${API_BASE}/api/records`);
+                const result = await response.json();
+
+                if (result.success) {
+                    records = result.data;
+                    renderRecords(records);
+                    updateStats(records);
+                } else {
+                    renderEmptyState('加载失败，请刷新页面重试');
+                }
+            } catch (err) {
+                console.error('加载记录失败:', err);
+                renderEmptyState('网络错误，请检查网络连接');
+            }
+        }
+
+        /**
+         * 更新统计数据
+         */
+        function updateStats(data) {
+            const totalCount = data.length;
+            const maleCount = data.filter(r => r.gender === 'male').length;
+            const femaleCount = data.filter(r => r.gender === 'female').length;
+
+            document.getElementById('totalCount').textContent = totalCount;
+            document.getElementById('maleCount').textContent = maleCount;
+            document.getElementById('femaleCount').textContent = femaleCount;
+        }
+
+        /**
+         * 渲染记录列表
+         */
+        function renderRecords(data) {
+            const container = document.getElementById('recordList');
+            
+            // 如果没有数据，显示空状态
+            if (!data || data.length === 0) {
+                renderEmptyState('暂无记录');
+                return;
+            }
+
+            // 清空容器
+            container.innerHTML = '';
+
+            // 遍历记录，生成卡片
+            data.forEach(record => {
+                const card = document.createElement('div');
+                card.className = 'record-card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <img src="${record.photoPath}" alt="${record.name}的面相照片" onerror="this.src='https://via.placeholder.com/350x200?text=照片加载失败'">
+                        <div class="card-badge">${record.analysis.rating}</div>
+                        <div class="card-gender">${record.gender === 'male' ? '👨 男' : '👩 女'}</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title">
+                            <span class="record-name">${record.name}</span>
+                            <span class="record-time">${record.createdAt}</span>
+                        </div>
+                        <div class="record-age">年龄段：${record.ageGroup}</div>
+                        
+                        <div class="card-rating">
+                            <div class="rating-stars">${record.analysis.stars}</div>
+                            <div class="rating-text">${record.analysis.rating}</div>
+                        </div>
+
+                        <div class="analysis-item">
+                            <div class="analysis-label">🎭 性格分析</div>
+                            <div class="analysis-content">${record.analysis.personality}</div>
+                        </div>
+
+                        <div class="analysis-item">
+                            <div class="analysis-label">🌟 魅力特质</div>
+                            <div class="analysis-content">${record.analysis.charm}</div>
+                        </div>
+
+                        <div class="analysis-item">
+                            <div class="analysis-label">💰 运势预测</div>
+                            <div class="analysis-content">${record.analysis.fortune}</div>
+                        </div>
+
+                        <div class="analysis-item">
+                            <div class="analysis-label">💝 贵人缘</div>
+                            <div class="analysis-content">${record.analysis.luck}</div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <button class="delete-btn" onclick="showDeleteConfirm('${record.id}', '${record.name}')">删除记录</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * 渲染空状态
+         */
+        function renderEmptyState(message) {
+            const container = document.getElementById('recordList');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <div class="empty-title">暂无数据</div>
+                    <div class="empty-desc">${message}</div>
+                </div>
+            `;
+        }
+
+        /**
+         * 搜索功能
+         */
+        function handleSearch() {
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            if (!keyword) {
+                // 如果没有搜索词，显示所有记录
+                renderRecords(records);
+                return;
+            }
+
+            // 过滤匹配的记录（按姓名搜索）
+            const filtered = records.filter(record => 
+                record.name.toLowerCase().includes(keyword)
+            );
+
+            renderRecords(filtered);
+        }
+
+        /**
+         * 显示删除确认弹窗
+         */
+        function showDeleteConfirm(id, name) {
+            deleteTargetId = id;
+            
+            document.getElementById('modalTitle').textContent = `删除 "${name}" 的记录`;
+            document.getElementById('modalDesc').textContent = `确定要删除 ${name} 的面相测算记录吗？此操作不可撤销。`;
+            
+            document.getElementById('modal').classList.add('active');
+        }
+
+        /**
+         * 关闭弹窗
+         */
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            deleteTargetId = null;
+        }
+
+        /**
+         * 确认删除
+         */
+        async function confirmDelete() {
+            if (!deleteTargetId) return;
+
+            try {
+                // 发送DELETE请求删除记录
+                const response = await fetch(`${API_BASE}/api/records/${deleteTargetId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // 删除成功，重新加载数据
+                    await loadRecords();
+                    closeModal();
+                } else {
+                    alert('删除失败：' + result.message);
+                }
+            } catch (err) {
+                console.error('删除失败:', err);
+                alert('网络错误，请重试');
+            }
+        }
+
+        /**
+         * 返回首页
+         */
+        function goHome() {
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

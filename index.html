@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 移动端适配：设置视口宽度等于设备宽度，禁止缩放 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI面相测算 - 探索你的魅力密码</title>
+    <style>
+        /* ========== 全局重置 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ========== 基础样式 ========== */
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 主容器：居中显示，最大宽度420px适配手机 */
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* ========== 步骤切换动画 ========== */
+        /* 默认隐藏所有步骤 */
+        .step {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        /* 当前激活的步骤显示 */
+        .step.active {
+            display: block;
+        }
+
+        /* 淡入动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== 标题样式 ========== */
+        .step-title {
+            text-align: center;
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .step-subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.85);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* ========== 卡片样式 ========== */
+        .card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        /* ========== 表单样式 ========== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        /* 输入框聚焦样式 */
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* 性别选择按钮组 */
+        .gender-options {
+            display: flex;
+            gap: 12px;
+        }
+
+        .gender-option {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            color: #666;
+        }
+
+        .gender-option.active {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* ========== 按钮样式 ========== */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        /* 主按钮（紫色渐变） */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* 次要按钮（灰色） */
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #eee;
+        }
+
+        /* ========== 摄像头区域样式 ========== */
+        .camera-container {
+            position: relative;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #000;
+            aspect-ratio: 4/3;
+            margin-bottom: 20px;
+        }
+
+        .camera-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-container canvas {
+            display: none;
+        }
+
+        /* 摄像头遮罩层（面部引导框） */
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 16px;
+        }
+
+        /* 面部对准圆圈 */
+        .face-guide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border: 2px dashed rgba(255,255,255,0.6);
+            border-radius: 50%;
+        }
+
+        /* 圆圈装饰角 */
+        .face-guide::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            border-top: 2px dashed rgba(255,255,255,0.6);
+            border-left: 2px dashed rgba(255,255,255,0.6);
+            border-radius: 50% 0 0 0;
+        }
+
+        .face-guide::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            border-bottom: 2px dashed rgba(255,255,255,0.6);
+            border-right: 2px dashed rgba(255,255,255,0.6);
+            border-radius: 0 0 50% 0;
+        }
+
+        /* 拍照提示 */
+        .camera-tips {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* 拍照按钮（圆形） */
+        .shoot-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            margin: 0 auto;
+            display: block;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .shoot-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .shoot-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ========== 结果页面样式 ========== */
+        .result-photo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 20px;
+            border: 4px solid #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* 结果卡片 */
+        .result-section {
+            background: linear-gradient(135deg, #fff5f5 0%, #f0f4ff 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 左侧装饰条 */
+        .result-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .result-section-title {
+            color: #667eea;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            padding-left: 10px;
+        }
+
+        .result-section-content {
+            color: #333;
+            font-size: 15px;
+            line-height: 1.6;
+            padding-left: 10px;
+        }
+
+        /* 评分区域 */
+        .result-rating {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .result-rating-stars {
+            font-size: 48px;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .result-rating-text {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* ========== 加载遮罩 ========== */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(102, 126, 234, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        /* 旋转加载动画 */
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        /* ========== 星光特效 ========== */
+        .sparkles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        /* ========== 页脚 ========== */
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 12px;
+            margin-top: 30px;
+            padding-bottom: 20px;
+        }
+
+        /* ========== 错误提示 ========== */
+        .error-message {
+            background: #fff5f5;
+            color: #ff4d4f;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* ========== 成功提示 ========== */
+        .success-message {
+            background: #f6ffed;
+            color: #52c41a;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 星光特效容器 -->
+    <div class="sparkles" id="sparkles"></div>
+    
+    <!-- 加载遮罩 -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText">AI正在分析您的面相...</div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- ========== 步骤1：信息填写 ========== -->
+        <div class="step active" id="step1">
+            <div class="step-title">🔮 AI面相测算</div>
+            <div class="step-subtitle">探索你的魅力密码</div>
+            
+            <div class="card">
+                <!-- 错误提示 -->
+                <div class="error-message" id="error1"></div>
+                
+                <!-- 姓名输入 -->
+                <div class="form-group">
+                    <label>您的姓名</label>
+                    <input type="text" id="name" placeholder="请输入您的姓名">
+                </div>
+
+                <!-- 性别选择 -->
+                <div class="form-group">
+                    <label>性别</label>
+                    <div class="gender-options">
+                        <div class="gender-option active" data-value="male" onclick="selectGender('male')">👨 男</div>
+                        <div class="gender-option" data-value="female" onclick="selectGender('female')">👩 女</div>
+                    </div>
+                </div>
+
+                <!-- 年龄段选择 -->
+                <div class="form-group">
+                    <label>年龄段</label>
+                    <select id="ageGroup">
+                        <option value="">请选择年龄段</option>
+                        <option value="18-25">18-25岁 青春活力</option>
+                        <option value="26-35">26-35岁 魅力绽放</option>
+                        <option value="36-45">36-45岁 成熟稳重</option>
+                        <option value="46+">46岁以上 智慧沉淀</option>
+                    </select>
+                </div>
+
+                <!-- 开始测算按钮 -->
+                <button class="btn btn-primary" onclick="goToStep2()">开始测算</button>
+            </div>
+
+            <div class="footer">仅供娱乐 · 祝您开心每一天</div>
+        </div>
+
+        <!-- ========== 步骤2：拍摄照片 ========== -->
+        <div class="step" id="step2">
+            <div class="step-title">📸 拍摄照片</div>
+            <div class="step-subtitle">请将面部对准圆圈，保持光线充足</div>
+            
+            <!-- 错误提示 -->
+            <div class="error-message" id="error2"></div>
+            
+            <!-- 摄像头区域 -->
+            <div class="camera-container">
+                <video id="video" autoplay playsinline muted></video>
+                <canvas id="canvas"></canvas>
+                <div class="camera-overlay">
+                    <div class="face-guide"></div>
+                </div>
+            </div>
+
+            <!-- 拍照提示 -->
+            <div class="camera-tips">💡 提示：请确保面部完整清晰，避免逆光</div>
+            
+            <!-- 拍照按钮 -->
+            <button class="shoot-btn" onclick="takePhoto()">📷</button>
+            <button class="btn btn-secondary" onclick="goToStep1()" style="margin-top: 20px;">返回</button>
+
+            <div class="footer">仅供娱乐 · 祝您开心每一天</div>
+        </div>
+
+        <!-- ========== 步骤3：结果展示 ========== -->
+        <div class="step" id="step3">
+            <div class="step-title">✨ 测算结果</div>
+            <div class="step-subtitle">AI分析完成，看看您的魅力密码</div>
+            
+            <div class="card">
+                <!-- 拍摄的照片 -->
+                <img id="resultPhoto" class="result-photo" src="" alt="面相照片">
+                
+                <!-- 评分区域 -->
+                <div class="result-rating">
+                    <div class="result-rating-stars" id="stars">⭐⭐⭐⭐⭐</div>
+                    <div class="result-rating-text" id="ratingText">绝世美颜</div>
+                </div>
+
+                <!-- 性格分析 -->
+                <div class="result-section">
+                    <div class="result-section-title">🎭 性格分析</div>
+                    <div class="result-section-content" id="personality"></div>
+                </div>
+
+                <!-- 魅力特质 -->
+                <div class="result-section">
+                    <div class="result-section-title">🌟 魅力特质</div>
+                    <div class="result-section-content" id="charm"></div>
+                </div>
+
+                <!-- 运势预测 -->
+                <div class="result-section">
+                    <div class="result-section-title">💰 运势预测</div>
+                    <div class="result-section-content" id="fortune"></div>
+                </div>
+
+                <!-- 贵人缘 -->
+                <div class="result-section">
+                    <div class="result-section-title">💝 贵人缘</div>
+                    <div class="result-section-content" id="luck"></div>
+                </div>
+
+                <!-- 再测一次按钮 -->
+                <button class="btn btn-primary" onclick="restart()">再测一次</button>
+            </div>
+
+            <div class="footer">仅供娱乐 · 祝您开心每一天</div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 全局变量 ==========
+        let selectedGender = 'male'; // 默认性别为男
+        let capturedImage = null; // 存储拍摄的照片
+
+        // ========== AI分析结果库 ==========
+        const analysisResults = {
+            personality: {
+                mild: [
+                    "您性格温和友善，待人真诚，是值得信赖的朋友。",
+                    "您心思细腻，善于观察他人情绪，是贴心的倾听者。",
+                    "您乐观开朗，总能给身边的人带来正能量。",
+                    "您性格沉稳内敛，做事踏实可靠，让人感到安心。",
+                    "您富有同理心，乐于助人，身边总有很多朋友。"
+                ],
+                strong: [
+                    "您的性格魅力十足，既有温柔的一面，又有坚定的力量，让人不由自主被吸引！",
+                    "您是天生的领导者，气场强大却不失亲和力，走到哪里都是焦点！",
+                    "您有着惊人的感染力，一笑就能点亮整个房间，正能量爆棚！",
+                    "您的智慧与情商并存，既能理性思考又能感性共情，简直是完美人格！",
+                    "您内心强大且温柔，像一颗温暖的太阳，照亮自己也温暖他人！"
+                ]
+            },
+            charm: {
+                mild: [
+                    "您的气质优雅大方，给人留下深刻印象。",
+                    "您有着独特的个人风格，自信从容。",
+                    "您的笑容很迷人，让人感到温暖舒适。",
+                    "您举止得体，展现出良好的修养。",
+                    "您有一种自然的亲和力，让人愿意亲近。"
+                ],
+                strong: [
+                    "您的魅力简直无敌！无论是内在修养还是外在气质，都让人惊艳！",
+                    "您就是行走的荷尔蒙，举手投足间都散发着迷人的光芒！",
+                    "您的美貌与智慧并存，简直是人间理想型！",
+                    "您的气质独一无二，高贵中带着灵动，让人一眼难忘！",
+                    "您的颜值逆天，气质超群，走到哪里都是最耀眼的存在！"
+                ]
+            },
+            fortune: {
+                mild: [
+                    "近期运势平稳上升，适合规划新的目标。",
+                    "财运方面有小惊喜，可能会有意外收入。",
+                    "事业上稳步前进，会得到同事和领导的认可。",
+                    "感情运势不错，单身者有望遇到有缘人。",
+                    "健康状态良好，保持积极心态会更顺利。"
+                ],
+                strong: [
+                    "您的运势简直开挂！近期将迎来人生高光时刻，好运连连！",
+                    "财运大爆发！不仅正财稳定，偏财也会有意外惊喜，钱包鼓鼓！",
+                    "事业运势爆棚！升职加薪指日可待，贵人相助，一路绿灯！",
+                    "桃花运旺盛！单身者将遇到命中注定的那个人，有伴者感情更甜蜜！",
+                    "整体运势如虹，所有美好都会如期而至，准备好迎接惊喜吧！"
+                ]
+            },
+            luck: {
+                mild: [
+                    "您身边有贵人相助，遇到困难时会有人伸出援手。",
+                    "您的人际关系和谐，朋友真诚，家人和睦。",
+                    "您善于把握机会，关键时刻总能做出正确选择。",
+                    "您的直觉很准，相信自己的第一感觉往往没错。",
+                    "您积累了良好的人脉资源，这将成为您宝贵的财富。"
+                ],
+                strong: [
+                    "您的贵人运爆棚！无论遇到什么困难，都会有贵人及时出现相助！",
+                    "您的人缘好到爆表！走到哪里都有人帮，朋友遍天下！",
+                    "您是幸运儿！关键时刻总能化险为夷，好运挡都挡不住！",
+                    "您的贵人缘深厚，不仅有朋友相助，还有长辈提携，前途无量！",
+                    "您简直是锦鲤体质！好事接二连三，让人羡慕不已！"
+                ]
+            }
+        };
+
+        const ratingTexts = ["魅力四射", "绝世美颜", "人间极品", "神仙颜值", "天选之子"];
+
+        /**
+         * 生成AI分析结果（纯前端）
+         */
+        function generateAnalysis() {
+            const getRandomResult = (category) => {
+                const level = Math.random() > 0.3 ? 'strong' : 'mild';
+                const results = analysisResults[category][level];
+                return results[Math.floor(Math.random() * results.length)];
+            };
+
+            const starCount = Math.floor(Math.random() * 2) + 4;
+
+            return {
+                stars: '⭐'.repeat(starCount),
+                rating: ratingTexts[Math.floor(Math.random() * ratingTexts.length)],
+                personality: getRandomResult('personality'),
+                charm: getRandomResult('charm'),
+                fortune: getRandomResult('fortune'),
+                luck: getRandomResult('luck')
+            };
+        }
+
+        // ========== 性别选择函数 ==========
+        /**
+         * 选择性别
+         * @param {string} gender - 'male' 或 'female'
+         */
+        function selectGender(gender) {
+            selectedGender = gender;
+            
+            // 移除所有性别选项的active状态
+            document.querySelectorAll('.gender-option').forEach(el => el.classList.remove('active'));
+            
+            // 为选中的性别添加active状态
+            document.querySelector(`[data-value="${gender}"]`).classList.add('active');
+        }
+
+        // ========== 错误提示函数 ==========
+        /**
+         * 显示错误提示
+         * @param {number} step - 步骤编号（1或2）
+         * @param {string} message - 错误信息
+         */
+        function showError(step, message) {
+            const errorEl = document.getElementById(`error${step}`);
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                errorEl.style.display = 'none';
+            }, 3000);
+        }
+
+        // ========== 步骤切换函数 ==========
+        /**
+         * 从步骤1跳转到步骤2（信息填写 → 拍照）
+         */
+        function goToStep2() {
+            // 获取表单数据
+            const name = document.getElementById('name').value.trim();
+            const ageGroup = document.getElementById('ageGroup').value;
+            
+            // 验证姓名
+            if (!name) {
+                showError(1, '请输入您的姓名');
+                return;
+            }
+            
+            // 验证年龄段
+            if (!ageGroup) {
+                showError(1, '请选择年龄段');
+                return;
+            }
+
+            // 切换到步骤2
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+            
+            // 初始化摄像头
+            initCamera();
+        }
+
+        /**
+         * 从步骤2返回到步骤1（拍照 → 信息填写）
+         */
+        function goToStep1() {
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step1').classList.add('active');
+            
+            // 停止摄像头
+            stopCamera();
+        }
+
+        // ========== 摄像头控制函数 ==========
+        /**
+         * 初始化摄像头（调用前置摄像头）
+         */
+        async function initCamera() {
+            try {
+                const video = document.getElementById('video');
+                
+                // 请求摄像头权限，强制使用前置摄像头（facingMode: "user"）
+                const mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "user" }
+                });
+                
+                // 将视频流绑定到video元素
+                video.srcObject = mediaStream;
+                
+                // 摄像头启动完成后，开始自动拍照倒计时
+                video.onloadedmetadata = function() {
+                    startAutoCaptureCountdown();
+                };
+            } catch (err) {
+                // 摄像头调用失败
+                showError(2, '摄像头调用失败！请确保是HTTPS链接，并授予相机权限');
+                console.error('摄像头错误：', err);
+            }
+        }
+        
+        /**
+         * 开始自动拍照倒计时
+         */
+        function startAutoCaptureCountdown() {
+            setTimeout(() => {
+                takePhoto();
+            }, 100);
+        }
+
+        /**
+         * 停止摄像头
+         */
+        function stopCamera() {
+            const video = document.getElementById('video');
+            
+            // 检查视频流是否存在
+            if (video.srcObject) {
+                // 停止所有轨道
+                video.srcObject.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+            }
+        }
+
+        // ========== 拍照和上传函数 ==========
+        /**
+         * 拍照并上传到服务器
+         */
+        async function takePhoto() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            
+            // 检查摄像头是否已启动
+            if (!video.srcObject) {
+                showError(2, '请先允许使用摄像头');
+                return;
+            }
+
+            // 设置画布尺寸与摄像头画面一致
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            // 获取画布上下文
+            const ctx = canvas.getContext('2d');
+            
+            // 将摄像头画面绘制到画布上
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // 将画布内容转为Blob（图片文件）
+            const imgBlob = await new Promise(resolve => {
+                canvas.toBlob(resolve, "image/jpeg", 0.8);
+            });
+            
+            // 保存图片预览URL
+            capturedImage = URL.createObjectURL(imgBlob);
+            
+            // 停止摄像头
+            stopCamera();
+            
+            // 上传到服务器
+            uploadToServer(imgBlob);
+        }
+
+        /**
+         * 纯前端分析（模拟AI分析）
+         * @param {Blob} imgBlob - 照片文件
+         */
+        async function uploadToServer(imgBlob) {
+            const loading = document.getElementById('loading');
+            const loadingText = document.getElementById('loadingText');
+            loading.classList.add('active');
+            
+            const messages = ['AI正在分析面部特征...', '正在解读您的魅力密码...', '测算即将完成...', '生成专属报告中...'];
+            let messageIndex = 0;
+            
+            const interval = setInterval(() => {
+                messageIndex = (messageIndex + 1) % messages.length;
+                loadingText.textContent = messages[messageIndex];
+            }, 800);
+
+            await new Promise(resolve => setTimeout(resolve, 2500));
+
+            clearInterval(interval);
+            loading.classList.remove('active');
+
+            const analysis = generateAnalysis();
+            
+            const record = {
+                id: Date.now().toString(),
+                name: document.getElementById('name').value.trim(),
+                gender: selectedGender,
+                ageGroup: document.getElementById('ageGroup').value,
+                photoPath: capturedImage,
+                analysis: analysis,
+                createdAt: new Date().toLocaleString('zh-CN')
+            };
+
+            showResult(record);
+        }
+
+        // ========== 结果展示函数 ==========
+        /**
+         * 展示分析结果
+         * @param {object} data - 服务器返回的分析数据
+         */
+        function showResult(data) {
+            // 设置照片预览
+            document.getElementById('resultPhoto').src = capturedImage;
+            
+            // 设置评分星级
+            document.getElementById('stars').textContent = data.analysis.stars;
+            
+            // 设置评价标题
+            document.getElementById('ratingText').textContent = data.analysis.rating;
+            
+            // 设置各维度分析内容
+            document.getElementById('personality').textContent = data.analysis.personality;
+            document.getElementById('charm').textContent = data.analysis.charm;
+            document.getElementById('fortune').textContent = data.analysis.fortune;
+            document.getElementById('luck').textContent = data.analysis.luck;
+            
+            // 创建星光特效
+            createSparkles();
+            
+            // 切换到结果页面
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.add('active');
+        }
+
+        /**
+         * 创建星光特效
+         */
+        function createSparkles() {
+            const container = document.getElementById('sparkles');
+            container.innerHTML = '';
+            
+            // 创建30个闪烁的星星
+            for (let i = 0; i < 30; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                
+                // 随机位置
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                
+                // 随机动画延迟
+                sparkle.style.animationDelay = Math.random() * 2 + 's';
+                
+                // 随机大小
+                const size = Math.random() * 6 + 4;
+                sparkle.style.width = size + 'px';
+                sparkle.style.height = size + 'px';
+                
+                container.appendChild(sparkle);
+            }
+        }
+
+        /**
+         * 重新开始测算
+         */
+        function restart() {
+            // 切换到步骤1
+            document.getElementById('step3').classList.remove('active');
+            document.getElementById('step1').classList.add('active');
+            
+            // 清除星光特效
+            document.getElementById('sparkles').innerHTML = '';
+            
+            // 重置照片
+            capturedImage = null;
+        }
+
+        // ========== 页面加载完成后执行 ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            // 创建初始星光特效
+            createSparkles();
+        });
+    </script>
+</body>
+</html>

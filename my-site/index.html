@@ -1,0 +1,26 @@
+export default {
+  async fetch(request) {
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>测试成功</title>
+      </head>
+      <body style="display:flex; justify-content:center; align-items:center; height:100vh; background:#f0f0f0; font-family:sans-serif;">
+        <div style="background:white; padding:40px; border-radius:10px; box-shadow:0 4px 6px rgba(0,0,0,0.1); text-align:center;">
+          <h1 style="color:green;">✅ HTTPS 测试成功！</h1>
+          <p>如果你能看到这行字，说明你的 Cloudflare Worker 部署成功了。</p>
+          <p>地址栏的小锁头 🔒 也是亮着的，说明连接是安全的。</p>
+        </div>
+      </body>
+      </html>
+    `;
+
+    return new Response(html, {
+      headers: {
+        "content-type": "text/html;charset=UTF-8",
+      },
+    });
+  },
+};
